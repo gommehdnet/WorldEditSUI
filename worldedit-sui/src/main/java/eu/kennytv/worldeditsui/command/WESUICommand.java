@@ -114,6 +114,33 @@ public final class WESUICommand implements CommandExecutor, TabCompleter {
                     sender.sendMessage(getMessage("regionCleared"));
                     break;
                 }
+
+                case "on": {
+                    if (!(sender instanceof Player)) return true;
+                    if (checkPermission(sender, "command.on")) return true;
+
+                    final Player player = (Player) sender;
+                    final User user = plugin.getUserManager().getUser(player);
+                    player.sendMessage(getMessage("particlesShown"));
+                    user.setSelectionShown(true);
+
+                    settings.setUserData("selection." + player.getUniqueId(), true);
+                    break;
+                }
+
+                case "off": {
+                    if (!(sender instanceof Player)) return true;
+                    if (checkPermission(sender, "command.off")) return true;
+
+                    final Player player = (Player) sender;
+                    final User user = plugin.getUserManager().getUser(player);
+                    player.sendMessage(getMessage("particlesHidden"));
+                    user.setSelectionShown(false);
+                    user.clearCaches();
+
+                    settings.setUserData("selection." + player.getUniqueId(), false);
+                    break;
+                }
                 default:
                     sendHelp(sender);
                     break;
@@ -153,6 +180,8 @@ public final class WESUICommand implements CommandExecutor, TabCompleter {
             sender.sendMessage(getMessage("helpToggleClipboard"));
         if (plugin.isWorldGuardEnabled() && sender.hasPermission("wesui.command.showregion"))
             sender.sendMessage(getMessage("helpShowRegion"));
+        if (sender.hasPermission("wesui.command.command.on"))
+            sender.sendMessage(getMessage("helpOnOff"));
         sender.sendMessage("§8× §eVersion " + plugin.getVersion() + " §7by §bkennytv");
         sender.sendMessage(getMessage("helpHeader"));
         sender.sendMessage("");
